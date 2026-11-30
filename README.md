@@ -190,3 +190,11 @@ The JSON report contains:
 - The tool will create necessary directories when fixing file locations
 - Works with both relative and absolute paths
 - Supports Windows and Unix-style paths 
+
+## Publishing
+
+The npm publish workflow uses trusted publishing. In the npm settings for
+`test-filestructure-linter-cli`, configure a GitHub Actions trusted publisher
+with owner `GrzesiekP`, repository `TestsFilestructureLinter`, and workflow
+filename `npm-publish.yml` (without an environment). Publishing runs only on
+`master`. A successful publish requires this npm-side configuration.

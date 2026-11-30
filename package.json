@@ -2,6 +2,10 @@
   "name": "test-filestructure-linter-cli",
   "version": "1.0.5",
   "description": "CLI tool for test filetructure linting",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GrzesiekP/TestsFilestructureLinter.git"
+  },
   "author": {
     "name": "Grzegorz Pawłowski",
     "email": "kontakt@grzegorzpawlowski.pl"
