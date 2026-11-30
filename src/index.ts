@@ -2,8 +2,8 @@
 
 import { Command } from 'commander';
 import chalk from 'chalk';
-import * as path from 'path';
-import * as fs from 'fs';
+import * as path from 'node:path';
+import * as fs from 'node:fs';
 import {
   AnalysisError,
   AnalysisErrorType,
@@ -15,10 +15,9 @@ import { ConsoleReporter } from './console-reporter';
 import { Analyzer } from './analyzer';
 import { Fixer } from './fixer';
 import { generateJsonReport } from './json-reporter';
-const { MultiSelect } = require('enquirer');
 
 // Import package.json for version information
-const packageJson = require('../package.json');
+import packageJson from '../package.json';
 
 const program = new Command();
 
@@ -45,7 +44,7 @@ program
       if (!val) return DEFAULT_OPTIONS.ignoreDirectories;
       // Handle quoted values properly by replacing quotes and splitting by comma
       return val
-        .replace(/["']/g, '')
+        .replaceAll(/["']/g, '')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean);
@@ -55,12 +54,12 @@ program
     if (!val) return DEFAULT_OPTIONS.ignoreFiles;
     // Handle quoted values properly by replacing quotes and splitting by comma
     return val
-      .replace(/["']/g, '')
+      .replaceAll(/["']/g, '')
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
   })
-  .option('-o, --output <path>', 'Output JSON report to file')
+  .option('-o, --output <path>', 'Output JSON report to file (default: test-filestructure-linter-results/result-<datetime>.json)')
   .option('-a, --all', 'Fix all directory structure issues by moving files')
   .option('-f, --fix <path>', 'Fix a specific test file')
   .option('-i, --interactive', 'Interactive mode - select files to fix')
@@ -75,7 +74,6 @@ program
       console.log(chalk.gray('\nPaths:'));
       console.log(chalk.gray(`Source root: ${srcRoot}`));
       console.log(chalk.gray(`Test root: ${testRoot}`));
-
 
       const analyzerOptions: AnalyzerOptions = {
         srcRoot,
@@ -97,39 +95,41 @@ program
       reporter.reportResults(results, totalFiles, options.interactive);
 
       // Generate JSON report if output option is provided
-      if (options.output) {
+      if (options.output !== undefined) {
         try {
           const jsonReport = generateJsonReport(results, totalFiles);
           let outputPath: string;
-          
+
           if (typeof options.output === 'string') {
             // Path was provided
             outputPath = path.resolve(options.output);
           } else {
             // No path provided, use default
             const now = new Date();
-            const datetime = now.getFullYear() +
+            const datetime =
+              now.getFullYear() +
               String(now.getMonth() + 1).padStart(2, '0') +
-              String(now.getDate()).padStart(2, '0') + '-' +
+              String(now.getDate()).padStart(2, '0') +
+              '-' +
               String(now.getHours()).padStart(2, '0') +
               String(now.getMinutes()).padStart(2, '0') +
               String(now.getSeconds()).padStart(2, '0');
-            outputPath = path.resolve(`test-filestructure-linter-output/results-${datetime}.json`);
+            outputPath = path.resolve(`test-filestructure-linter-results/result-${datetime}.json`);
           }
-          
+
           // Create parent directories if they don't exist
           const outputDir = path.dirname(outputPath);
           if (!fs.existsSync(outputDir)) {
             fs.mkdirSync(outputDir, { recursive: true });
           }
-          
+
           // Write JSON report to file
           fs.writeFileSync(outputPath, jsonReport, 'utf-8');
           console.log(chalk.green(`\nJSON report saved to: ${outputPath}`));
         } catch (error) {
           console.error(
             chalk.red('\nError writing JSON report:'),
-            error instanceof Error ? error.message : 'Unknown error'
+            error instanceof Error ? error.message : 'Unknown error',
           );
         }
       }
@@ -154,7 +154,8 @@ program
           const fixableFiles = results.filter((r: AnalysisResult) =>
             r.errors.some(
               (e: AnalysisError) =>
-                e.type === AnalysisErrorType.InvalidDirectoryStructure &&
+                (e.type === AnalysisErrorType.InvalidDirectoryStructure ||
+                  e.type === AnalysisErrorType.InvalidFileName) &&
                 e.actualTestPath &&
                 e.expectedTestPath &&
                 e.sourceFilePath,
@@ -179,13 +180,15 @@ program
 
               console.log(chalk.cyan(`\nPage ${currentPage + 1} of ${totalPages}`));
 
-              const prompt = new MultiSelect({
+              const prompt = new (require('enquirer').MultiSelect)({
                 name: 'files',
                 message: chalk.cyan('Select files to fix'),
                 hint: '(Use arrow keys and space to select, enter to confirm)',
                 choices: currentFiles.map((file: AnalysisResult) => {
                   const error = file.errors.find(
-                    (e: AnalysisError) => e.type === AnalysisErrorType.InvalidDirectoryStructure,
+                    (e: AnalysisError) =>
+                      e.type === AnalysisErrorType.InvalidDirectoryStructure ||
+                      e.type === AnalysisErrorType.InvalidFileName,
                   );
                   const currentPath = path.relative(testRoot, file.testFilePath);
                   const targetPath = error?.expectedTestPath
@@ -226,9 +229,16 @@ program
               currentPage++;
             }
           } catch (err) {
-            // User canceled the selection
-            console.log(chalk.gray('\nSelection canceled.'));
-            process.exit(0);
+            // Check if this is a user cancellation
+            // Enquirer throws an empty string when user cancels with Ctrl+C or ESC
+            if (err === '') {
+              console.log(chalk.gray('\nSelection canceled.'));
+              process.exit(0);
+            }
+
+            // Handle unexpected errors - log and re-throw
+            console.error(chalk.red('Error during file selection:'), err);
+            throw err;
           }
 
           if (!selectedPaths || selectedPaths.length === 0) {

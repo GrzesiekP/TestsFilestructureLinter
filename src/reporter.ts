@@ -1,5 +1,5 @@
-import * as fs from 'fs/promises';
-import * as path from 'path';
+import * as fs from 'node:fs/promises';
+import * as path from 'node:path';
 import { AnalysisResult } from './types';
 
 export interface ReportOptions {
@@ -11,7 +11,7 @@ export async function saveReport(
   results: AnalysisResult[],
   options: ReportOptions,
 ): Promise<string> {
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const timestamp = new Date().toISOString().replaceAll(/[:.]/g, '-');
   const fileName = `${options.projectName}-analysis-${timestamp}.json`;
   const outputPath = path.join(options.outputDir, fileName);
 
