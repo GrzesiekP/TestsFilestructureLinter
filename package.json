@@ -38,8 +38,8 @@
   "devDependencies": {
     "@types/cli-progress": "^3.11.5",
     "@types/figlet": "^1.5.8",
-    "@types/glob": "^9.0.0",
-    "@types/jest": "^29.5.12",
+    "@types/glob": "^8.1.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.11.17",
     "@typescript-eslint/eslint-plugin": "^8.46.3",
     "@typescript-eslint/parser": "^8.74.0",
