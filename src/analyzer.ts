@@ -243,20 +243,8 @@ export class Analyzer {
       // Create glob ignore patterns including ignoreDirectories
       const globIgnorePatterns = ['node_modules/**', ...ignoreDirectories.map((d) => `**/${d}/**`)];
 
-      const files = await new Promise<string[]>((resolve, reject) => {
-        glob(
-          `${dir}/**/*${extension}`,
-          {
-            ignore: globIgnorePatterns,
-          },
-          (err, files) => {
-            if (err) {
-              reject(err);
-              return;
-            }
-            resolve(files);
-          },
-        );
+      const files = await glob(`${dir}/**/*${extension}`, {
+        ignore: globIgnorePatterns,
       });
 
       return files
@@ -323,20 +311,8 @@ export class Analyzer {
       // Create glob ignore patterns from ignore directories and files
       const ignorePatterns = ['node_modules/**', ...ignoreDirectories.map((d) => `**/${d}/**`)];
 
-      const files = await new Promise<string[]>((resolve, reject) => {
-        glob(
-          `${dir}/**/*${extension}`,
-          {
-            ignore: ignorePatterns,
-          },
-          (err, files) => {
-            if (err) {
-              reject(err);
-              return;
-            }
-            resolve(files);
-          },
-        );
+      const files = await glob(`${dir}/**/*${extension}`, {
+        ignore: ignorePatterns,
       });
 
       return files
