@@ -65,7 +65,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # Make sure we are on the same branch the workflow ran on
-          git push --follow-tags origin HEAD:${{ github.ref_name }}
+          git push --atomic --follow-tags origin HEAD:${{ github.ref_name }}
 
       - name: Publish to npm
         env:
