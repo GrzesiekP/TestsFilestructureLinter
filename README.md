@@ -4,6 +4,8 @@ A command-line interface for analyzing and fixing test file structure in .NET so
 
 ## Installation
 
+Requires Node.js 22.13.0 or later.
+
 ```bash
 npm i test-filestructure-linter-cli
 ```
